@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}{{ table.title }}{% endblock %}
+{% block content %}
+<header class="head">
+  <div>
+    <p class="crumbs"><a href="{{ url_for('list_rows', name=table.name) }}">{{ table.title }}</a> /</p>
+    <h1>{% if mode == 'new' %}Новая запись{% else %}Изменение{% if key.id %} · № {{ key.id }}{% endif %}{% endif %}</h1>
+  </div>
+</header>
+
+<section class="card form-card">
+  {% if error %}
+  <div class="alert">
+    <b>База не приняла запись. Данные не сохранены.</b>
+    <p>{{ error }}</p>
+    {% if code %}<small>{{ code }}</small>{% endif %}
+  </div>
+  {% endif %}
+
+  <form method="post">
+    {% for k, v in key.items() %}<input type="hidden" name="_old_{{ k }}" value="{{ v }}">{% endfor %}
+    {% for c in table.columns %}
+    <label class="field">
+      <span>{{ c.label }}{% if c.required %} <i>*</i>{% endif %}</span>
+      {% set v = input_value(c, values.get(c.name)) %}
+      {% if c.kind == 'fk' %}
+        <select name="{{ c.name }}" {{ 'required' if c.required }}>
+          <option value="">— выберите —</option>
+          {% for oid, olabel in options[c.name] %}
+            <option value="{{ oid }}" {{ 'selected' if v == oid|string }}>{{ olabel }}</option>
+          {% endfor %}
+        </select>
+      {% elif c.kind == 'choice' %}
+        <select name="{{ c.name }}" {{ 'required' if c.required }}>
+          {% for ch in c.choices %}<option {{ 'selected' if v == ch }}>{{ ch }}</option>{% endfor %}
+        </select>
+      {% elif c.kind == 'datetime' %}
+        <input type="datetime-local" name="{{ c.name }}" value="{{ v }}" {{ 'required' if c.required }}>
+      {% elif c.kind in ['int'] %}
+        <input type="number" name="{{ c.name }}" value="{{ v }}" step="1" {{ 'required' if c.required }}>
+      {% elif c.kind in ['money', 'qty'] %}
+        <input type="text" inputmode="decimal" name="{{ c.name }}" value="{{ v }}" {{ 'required' if c.required }}>
+      {% else %}
+        <input type="text" name="{{ c.name }}" value="{{ v }}" {{ 'required' if c.required }}>
+      {% endif %}
+      {% if c.hint %}<small>{{ c.hint }}</small>{% endif %}
+    </label>
+    {% endfor %}
+    <div class="buttons">
+      <button class="btn primary">Сохранить</button>
+      <a class="btn" href="{{ url_for('list_rows', name=table.name) }}">Отмена</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

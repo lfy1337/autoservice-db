@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Главная{% endblock %}
+{% block content %}
+<header class="head">
+  <div>
+    <h1>Главная</h1>
+    <p class="sub">Заказы автосервиса и состояние справочников</p>
+  </div>
+  <a class="btn primary" href="{{ url_for('create_row', name='orders') }}">+ Новый заказ</a>
+</header>
+
+<section class="stats">
+  {% for s in statuses %}
+  <div class="stat">
+    <span class="badge st-{{ loop.index }}">{{ s }}</span>
+    <b>{{ by_status.get(s, 0) }}</b>
+    <small>заказов</small>
+  </div>
+  {% endfor %}
+  <div class="stat">
+    <span class="badge plain">выручка</span>
+    <b>{{ display_value(TABLES.services.columns[1], revenue) }} ₽</b>
+    <small>по закрытым заказам</small>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Заказы</h2>
+  <table class="grid">
+    <thead><tr><th>№</th><th>Клиент</th><th>Автомобиль</th><th>Запись на</th><th>Статус</th><th class="num">Сумма, ₽</th><th></th></tr></thead>
+    <tbody>
+    {% for o in orders %}
+      <tr>
+        <td class="muted">{{ o[0] }}</td>
+        <td>{{ o[1] }}</td>
+        <td class="nowrap">{{ o[2] }} <span class="plate">{{ o[3] }}</span></td>
+        <td class="nowrap">{{ o[4].strftime('%d.%m.%Y %H:%M') }}</td>
+        <td><span class="badge st-{{ statuses.index(o[5]) + 1 }}">{{ o[5] }}</span></td>
+        <td class="num">{{ display_value(TABLES.services.columns[1], o[6]) }}</td>
+        <td class="act"><a href="{{ url_for('edit_row', name='orders', id=o[0]) }}">изменить</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="tiles">
+  {% for t in TABLES.values() %}
+  <a class="tile" href="{{ url_for('list_rows', name=t.name) }}">
+    <small>{{ t.group }}</small>
+    <span>{{ t.title }}</span>
+    <b>{{ counts[t.name] }}</b>
+  </a>
+  {% endfor %}
+</section>
+{% endblock %}

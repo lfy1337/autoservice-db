@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}{{ table.title }}{% endblock %}
+{% block content %}
+<header class="head">
+  <div>
+    <h1>{{ table.title }}</h1>
+    <p class="sub">таблица <code>{{ table.name }}</code>{% if table.note %} · {{ table.note }}{% endif %}</p>
+  </div>
+  <a class="btn primary" href="{{ url_for('create_row', name=table.name) }}">+ Добавить</a>
+</header>
+<section class="card">
+  {% if rows %}
+  <table class="grid">
+    <thead><tr>
+      {% if table.identity %}<th>№</th>{% endif %}
+      {% for c in table.columns %}<th class="{{ 'num' if c.kind in ['money','qty'] }}">{{ c.label }}</th>{% endfor %}
+      {% for name, label in table.extra %}<th class="{{ 'num' if name == 'total' }}">{{ label }}</th>{% endfor %}
+      <th></th>
+    </tr></thead>
+    <tbody>
+    {% for r in rows %}
+      {% set key = {} %}
+      {% for k in table.pk %}{% set _ = key.update({k: r[k]}) %}{% endfor %}
+      <tr>
+        {% if table.identity %}<td class="muted">{{ r.id }}</td>{% endif %}
+        {% for c in table.columns %}
+          <td class="{{ 'num' if c.kind in ['money','qty'] }}">
+          {% if c.kind == 'fk' %}
+            {{ labels[c.name].get(r[c.name], '№ ' ~ r[c.name]) }}
+          {% elif c.name == 'status' %}
+            <span class="badge st-{{ ['запись','в процессе','работа закончена'].index(r[c.name]) + 1 }}">{{ r[c.name] }}</span>
+          {% elif c.kind == 'plate' %}
+            <span class="plate">{{ r[c.name] }}</span>
+          {% else %}
+            {{ display_value(c, r[c.name]) }}
+          {% endif %}
+          </td>
+        {% endfor %}
+        {% for name, label in table.extra %}
+          <td class="{{ 'num' if name == 'total' }}">{{ display_value(TABLES.services.columns[1], r[name]) if name == 'total' else r[name] }}</td>
+        {% endfor %}
+        <td class="act">
+          <a href="{{ url_for('edit_row', name=table.name, **key) }}">изменить</a>
+          <form method="post" action="{{ url_for('delete_row', name=table.name) }}"
+                onsubmit="return confirm('Удалить запись?')">
+            {% for k, v in key.items() %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+            <button class="link danger">удалить</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">Строк пока нет.</p>
+  {% endif %}
+</section>
+{% endblock %}

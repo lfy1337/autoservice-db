@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Автосервис{% endblock %} · Автосервис</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<aside class="side">
+  <a class="brand" href="{{ url_for('index') }}">
+    <span class="logo">⚙</span>
+    <span><b>Автосервис</b><small>учёт заказов</small></span>
+  </a>
+  <nav>
+    <a href="{{ url_for('index') }}" class="{{ 'active' if request.endpoint == 'index' }}">Главная</a>
+    {% for group in ['Заказы', 'Справочники'] %}
+      <div class="group">{{ group }}</div>
+      {% for t in TABLES.values() if t.group == group %}
+        <a href="{{ url_for('list_rows', name=t.name) }}"
+           class="{{ 'active' if request.view_args and request.view_args.get('name') == t.name }}">{{ t.title }}</a>
+      {% endfor %}
+    {% endfor %}
+  </nav>
+  <div class="db">база <code>autoservice</code></div>
+</aside>
+<main>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+      <div class="flash {{ cat }}">{{ msg }}</div>
+    {% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>
